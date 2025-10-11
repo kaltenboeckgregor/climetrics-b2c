@@ -19,12 +19,15 @@ export default function Dashboard() {
   const [homeType, setHomeType] = useState<"apartment" | "house" | "multi">(
     "apartment"
   );
+  const [scenario, setScenario] = useState<"ssp245" | "ssp585">("ssp245");
+  const [addrError, setAddrError] = useState<string>("");
 
   // Vorschau aus aktuellen Eingaben
   const previewInput: InputPayload = {
     address: address || "Wien 1070",
     horizon,
     homeType,
+    scenario,
   };
   const preview = computeReport(previewInput);
 
@@ -36,11 +39,13 @@ export default function Dashboard() {
 
   // Leaderboard (Demo)
   const [leaders, setLeaders] = useState<Leader[]>([]);
+  const [loadingLeaders, setLoadingLeaders] = useState(true);
   useEffect(() => {
     fetch("/api/leaderboard")
       .then((r) => r.json())
       .then((d) => setLeaders((d?.items as Leader[]) ?? []))
-      .catch(() => setLeaders([]));
+      .catch(() => setLeaders([]))
+      .finally(() => setLoadingLeaders(false));
   }, []);
 
   // Submit mit Adress-Validierung
@@ -48,13 +53,13 @@ export default function Dashboard() {
     e.preventDefault();
 
     if (!address || address.trim().length < 3) {
-      alert(
-        "Bitte gib eine gültige Adresse oder PLZ ein, damit der Report erstellt werden kann."
-      );
+      setAddrError("Bitte Adresse oder PLZ (min. 3 Zeichen) eingeben.");
       return;
+    } else {
+      setAddrError("");
     }
 
-    const input: InputPayload = { address, horizon, homeType };
+    const input: InputPayload = { address, horizon, homeType, scenario };
     const id = encodeId(input);
     const report = computeReport(input);
 
@@ -82,6 +87,9 @@ export default function Dashboard() {
                 className="mt-1 w-full border rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-emerald-500"
                 placeholder="z. B. Wien 1070, Neubaugasse 12"
               />
+              {addrError && (
+                <div className="mt-1 text-sm text-red-600">{addrError}</div>
+              )}
             </div>
 
             <div>
@@ -112,8 +120,26 @@ export default function Dashboard() {
               </select>
             </div>
 
+            <div>
+              <label className="text-sm font-medium">Szenario</label>
+              <select
+                value={scenario}
+                onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+                  setScenario(e.target.value as "ssp245" | "ssp585")
+                }
+                className="mt-1 w-full border rounded-xl px-3 py-2"
+              >
+                <option value="ssp245">SSP2-4.5 (mittel)</option>
+                <option value="ssp585">SSP5-8.5 (hoch)</option>
+              </select>
+            </div>
+
             <div className="flex gap-2">
-              <button className="btn btn-primary w-full" type="submit">
+              <button
+                className="btn btn-primary w-full"
+                type="submit"
+                disabled={!address || address.trim().length < 3}
+              >
                 Report erstellen
               </button>
               <Link className="btn btn-quiet w-full" href="/">
@@ -136,9 +162,9 @@ export default function Dashboard() {
               <ScoreRing score={preview.score} />
               <div className="grid grid-cols-2 gap-3">
                 <Tile k={`${preview.metrics.heatDays}`} t="Hitzetage >35°C" />
-                <Tile k={`${preview.metrics.rainChangePct}%`} t="Starkregen (Δ)" />
-                <Tile k={`${preview.metrics.snowChangePct}%`} t="Schneetage (Δ)" />
-                <Tile k={`${preview.metrics.coolingCostDeltaEur}€`} t="Kühlkosten/Jahr (Δ)" />
+                <Tile k={`${preview.metrics.rainChangePct}%`} t="Starkregen (Änderung)" />
+                <Tile k={`${preview.metrics.snowChangePct}%`} t="Schneetage (Änderung)" />
+                <Tile k={`${preview.metrics.coolingCostDeltaEur} €`} t="Kühlkosten/Jahr (Änderung)" />
               </div>
             </div>
 
@@ -173,6 +199,11 @@ export default function Dashboard() {
                 </tr>
               </thead>
               <tbody>
+                {loadingLeaders && leaders.length === 0 && (
+                  <tr>
+                    <td className="py-2 px-3 text-slate-500" colSpan={3}>Lade…</td>
+                  </tr>
+                )}
                 {leaders.map((r) => (
                   <tr key={r.rank} className="border-t">
                     <td className="py-2 px-3">{r.rank}</td>
@@ -211,3 +242,4 @@ function Tile({ k, t }: { k: string; t: string }) {
     </div>
   );
 }
+

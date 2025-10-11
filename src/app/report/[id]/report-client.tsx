@@ -50,7 +50,6 @@ export default function ReportClient({ id }: { id: string }) {
     const url = typeof window !== "undefined" ? window.location.href : "";
     const text = `Mein Climetrics-Report (${input.address}) – Score ${score}/100`;
 
-    // inline kompatibler Typ für die Web Share API (optional)
     const nav = navigator as Navigator & { share?: (data?: ShareData) => Promise<void> };
 
     if (typeof nav.share === "function") {
@@ -60,6 +59,8 @@ export default function ReportClient({ id }: { id: string }) {
       alert("Link in Zwischenablage kopiert!");
     }
   };
+
+  const scenarioLabel = input.scenario === "ssp585" ? "SSP5-8.5" : "SSP2-4.5";
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-white to-[var(--brand-cloud)] text-[var(--brand-graphite)]">
@@ -73,7 +74,7 @@ export default function ReportClient({ id }: { id: string }) {
                 {input.address || "Unbenannter Standort"}
               </h1>
               <div className="text-sm text-slate-600">
-                Zeithorizont: {input.horizon} • Gebäudetyp: {input.homeType}
+                Zeithorizont: {input.horizon} • Gebäudetyp: {input.homeType} • Szenario: {scenarioLabel}
               </div>
             </div>
             <div className="flex gap-2">
@@ -105,9 +106,9 @@ export default function ReportClient({ id }: { id: string }) {
 
         <div className="grid md:grid-cols-4 gap-4">
           <Metric k={`${metrics.heatDays}`} t="Hitzetage >35°C" />
-          <Metric k={`${metrics.rainChangePct}%`} t="Starkregen (Δ)" />
-          <Metric k={`${metrics.snowChangePct}%`} t="Schneetage (Δ)" />
-          <Metric k={`${metrics.coolingCostDeltaEur}€`} t="Kühlkosten/Jahr (Δ)" />
+          <Metric k={`${metrics.rainChangePct}%`} t="Starkregen (Änderung)" />
+          <Metric k={`${metrics.snowChangePct}%`} t="Schneetage (Änderung)" />
+          <Metric k={`${metrics.coolingCostDeltaEur} €`} t="Kühlkosten/Jahr (Änderung)" />
         </div>
 
         <div className="grid md:grid-cols-2 gap-6">
@@ -149,7 +150,7 @@ export default function ReportClient({ id }: { id: string }) {
                   ["1", "Wien 19", 78],
                   ["2", "Wien 13", 74],
                   ["3", "Wien 1", 71],
-                  ["—", input.address || "Dein Ort", score],
+                  ["–", input.address || "Dein Ort", score],
                 ].map((r, i) => (
                   <tr key={i} className="border-t">
                     <td className="py-2 pr-2">{r[0]}</td>
@@ -174,3 +175,4 @@ function Metric({ k, t }: { k: string; t: string }) {
     </div>
   );
 }
+
