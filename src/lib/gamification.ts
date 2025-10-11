@@ -202,7 +202,9 @@ export function importState(raw: string): Gamestate {
 }
 
 // Events (LevelUp/Badge) für visuelles Feedback
-type EventPayload = { type: "levelup" | "badge"; data: any };
+type LevelUpEvent = { type: "levelup"; data: { level: number } };
+type BadgeEvent = { type: "badge"; data: { badge: string } };
+type EventPayload = LevelUpEvent | BadgeEvent;
 function pushEvents(evts: EventPayload[]) {
   if (typeof window === "undefined" || evts.length === 0) return;
   const raw = localStorage.getItem("climetrics:events");

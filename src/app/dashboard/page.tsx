@@ -40,20 +40,25 @@ export default function Dashboard() {
   };
   const preview = computeReport(previewInput);
 
-  // Gamification-Status
-  const g =
-    typeof window !== "undefined"
-      ? getGamestate()
-      : { xp: 0, streak: 0, badges: [], reports: 0, lastDay: "" };
-
   // Leaderboard (Demo)
   const [leaders, setLeaders] = useState<Leader[]>([]);
   const [loadingLeaders, setLoadingLeaders] = useState(true);
+  // Quests + Daily Bonus reagieren auf Metrik-Änderungen in der Vorschau
+  const [toasts, setToasts] = useState<string[]>([]);
   useEffect(() => {
-    // Quests ggf. mit Kontext (Preview) neu ziehen + Daily Bonus
     refreshQuestsIfDue({ metrics: preview.metrics });
     grantDailyBonus();
-    // Leaderboard
+    const evts = popEvents();
+    if (evts.length) {
+      const msgs = evts.map((e) => (e.type === "levelup" ? `Level ${e.data.level} erreicht!` : `Neues Badge: ${e.data.badge}`));
+      setToasts((t) => [...t, ...msgs]);
+      setTimeout(() => setToasts([]), 3000);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preview.metrics.heatDays, preview.metrics.rainChangePct, preview.metrics.snowChangePct]);
+
+  // Leaderboard nur einmal laden
+  useEffect(() => {
     fetch("/api/leaderboard")
       .then((r) => r.json())
       .then((d) => setLeaders((d?.items as Leader[]) ?? []))
@@ -64,7 +69,6 @@ export default function Dashboard() {
   // Gamification (Level/Quests) – client state
   const [gstate, setGstate] = useState(() => (typeof window !== "undefined" ? getGamestate() : { xp: 0, streak: 0, badges: [], reports: 0, lastDay: "" }));
   const [dailyQuests, setDailyQuests] = useState<Quest[]>([]);
-  const [toasts, setToasts] = useState<string[]>([]);
   useEffect(() => {
     if (typeof window === "undefined") return;
     const g = getGamestate();
@@ -73,14 +77,7 @@ export default function Dashboard() {
     setDailyQuests(daily);
   }, [address, horizon, homeType, scenario]);
 
-  useEffect(() => {
-    const evts = popEvents();
-    if (evts.length) {
-      const msgs = evts.map((e) => (e.type === "levelup" ? `Level ${e.data.level} erreicht!` : `Neues Badge: ${e.data.badge}`));
-      setToasts((t) => [...t, ...msgs]);
-      setTimeout(() => setToasts([]), 3000);
-    }
-  });
+  // keine weitere ungebundene Event-Schleife
 
   // Submit mit Adress-Validierung
   const onSubmit = (e: React.FormEvent) => {
@@ -235,6 +232,12 @@ export default function Dashboard() {
                         const { daily } = getQuests();
                         setGstate(g);
                         setDailyQuests(daily);
+                        const evts = popEvents();
+                        if (evts.length) {
+                          const msgs = evts.map((e) => (e.type === "levelup" ? `Level ${e.data.level} erreicht!` : `Neues Badge: ${e.data.badge}`));
+                          setToasts((t) => [...t, ...msgs]);
+                          setTimeout(() => setToasts([]), 3000);
+                        }
                       }}
                     >
                       {q.done ? "Erledigt" : "Erledigen"}
