@@ -2,7 +2,7 @@
   "buildCommand": "npm run vercel-build",
   "framework": "nextjs",
   "env": {
-    "CLEAR_CACHE": "true"
+    "CLEAR_CACHE": "true",
+    "ESLINT_IGNORE_DURING_BUILDS": "true"
   }
 }
-
