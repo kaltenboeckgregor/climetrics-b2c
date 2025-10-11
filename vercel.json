@@ -1,0 +1,8 @@
+{
+  "buildCommand": "npm run vercel-build",
+  "framework": "nextjs",
+  "env": {
+    "CLEAR_CACHE": "true"
+  }
+}
+
