@@ -4,11 +4,20 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Header from "@/components/Header";
 import { computeReport, encodeId, type InputPayload } from "@/lib/compute";
-import { bumpGamification, getGamestate } from "@/lib/gamification";
+import {
+  bumpGamification,
+  getGamestate,
+  getLevelInfo,
+  refreshQuestsIfDue,
+  getQuests,
+  completeQuest,
+  grantDailyBonus,
+  popEvents,
+  type Quest,
+} from "@/lib/gamification";
 import { saveLocal } from "@/lib/storage";
 import ScoreRing from "@/components/ScoreRing";
 import TrendChart from "@/components/TrendChart";
-import ChallengeList from "@/components/ChallengeList";
 
 type Leader = { rank: number; place: string; score: number };
 
@@ -41,12 +50,37 @@ export default function Dashboard() {
   const [leaders, setLeaders] = useState<Leader[]>([]);
   const [loadingLeaders, setLoadingLeaders] = useState(true);
   useEffect(() => {
+    // Quests ggf. mit Kontext (Preview) neu ziehen + Daily Bonus
+    refreshQuestsIfDue({ metrics: preview.metrics });
+    grantDailyBonus();
+    // Leaderboard
     fetch("/api/leaderboard")
       .then((r) => r.json())
       .then((d) => setLeaders((d?.items as Leader[]) ?? []))
       .catch(() => setLeaders([]))
       .finally(() => setLoadingLeaders(false));
   }, []);
+
+  // Gamification (Level/Quests) – client state
+  const [gstate, setGstate] = useState(() => (typeof window !== "undefined" ? getGamestate() : { xp: 0, streak: 0, badges: [], reports: 0, lastDay: "" }));
+  const [dailyQuests, setDailyQuests] = useState<Quest[]>([]);
+  const [toasts, setToasts] = useState<string[]>([]);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const g = getGamestate();
+    const { daily } = getQuests();
+    setGstate(g);
+    setDailyQuests(daily);
+  }, [address, horizon, homeType, scenario]);
+
+  useEffect(() => {
+    const evts = popEvents();
+    if (evts.length) {
+      const msgs = evts.map((e) => (e.type === "levelup" ? `Level ${e.data.level} erreicht!` : `Neues Badge: ${e.data.badge}`));
+      setToasts((t) => [...t, ...msgs]);
+      setTimeout(() => setToasts([]), 3000);
+    }
+  });
 
   // Submit mit Adress-Validierung
   const onSubmit = (e: React.FormEvent) => {
@@ -74,6 +108,13 @@ export default function Dashboard() {
       <Header />
 
       <main className="mx-auto max-w-6xl px-4 py-10 space-y-8">
+        {!!toasts.length && (
+          <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50">
+            <div className="px-4 py-2 rounded-xl shadow-md text-white" style={{ background: "linear-gradient(90deg, var(--brand-emerald), var(--brand-cyan))" }}>
+              {toasts[0]}
+            </div>
+          </div>
+        )}
         <div className="grid md:grid-cols-2 gap-8">
           {/* Formular */}
           <form onSubmit={onSubmit} className="card space-y-4">
@@ -153,9 +194,12 @@ export default function Dashboard() {
             <div className="flex items-center justify-between">
               <h3 className="font-semibold">Live-Vorschau</h3>
               <div className="text-sm">
-                XP: <b>{g.xp}</b> • Streak: <b>{g.streak}</b> • Badges: {g.badges.length}
+                XP: <b>{gstate.xp}</b> • Streak: <b>{gstate.streak}</b> • Badges: {gstate.badges.length}
               </div>
             </div>
+
+            {/* Level-Progess */}
+            <LevelBar xp={gstate.xp} />
 
             <div className="grid sm:grid-cols-2 gap-4">
               {/* dynamischer Ring zeigt preview.score */}
@@ -174,14 +218,31 @@ export default function Dashboard() {
             </div>
 
             <div>
-              <div className="font-semibold mb-2">Empfohlene Challenges</div>
-              <ChallengeList
-                items={[
-                  "Sonnenschutz anbringen (+50 XP)",
-                  "Zwei Schattenbäume pflanzen (+80 XP)",
-                  "Starkregen-Versicherung prüfen (+60 XP)",
-                ]}
-              />
+              <div className="font-semibold mb-2">Tagesquests</div>
+              <div className="space-y-2 text-sm">
+                {dailyQuests.map((q) => (
+                  <div key={q.id} className="flex items-center justify-between border rounded-xl px-3 py-2 bg-white">
+                    <div>
+                      <div className="font-medium">{q.title}</div>
+                      <div className="text-slate-500">{q.xp} XP</div>
+                    </div>
+                    <button
+                      className="btn btn-quiet"
+                      disabled={!!q.done}
+                      onClick={() => {
+                        completeQuest(q.id);
+                        const g = getGamestate();
+                        const { daily } = getQuests();
+                        setGstate(g);
+                        setDailyQuests(daily);
+                      }}
+                    >
+                      {q.done ? "Erledigt" : "Erledigen"}
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <div className="text-xs text-slate-500 mt-2">Neue Quests täglich • Größere Quests wöchentlich</div>
             </div>
           </div>
         </div>
@@ -243,3 +304,20 @@ function Tile({ k, t }: { k: string; t: string }) {
   );
 }
 
+function LevelBar({ xp }: { xp: number }) {
+  const { level, current, next, pct } = getLevelInfo(xp);
+  return (
+    <div className="border rounded-xl bg-white p-3">
+      <div className="flex items-center justify-between text-sm mb-1">
+        <div className="font-medium">Level {level}</div>
+        <div className="text-slate-500">{current}/{next} XP</div>
+      </div>
+      <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+        <div
+          className="h-full"
+          style={{ width: `${pct}%`, background: "linear-gradient(90deg, var(--brand-emerald), var(--brand-cyan))" }}
+        />
+      </div>
+    </div>
+  );
+}

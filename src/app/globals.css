@@ -33,6 +33,20 @@ body {
   --brand-cloud:#F8FAFC;   /* BG      */
 }
 
+/* Themes via data-theme attribute */
+[data-theme="ocean"]{
+  --brand-emerald:#0284C7;
+  --brand-cyan:#22D3EE;
+}
+[data-theme="sunset"]{
+  --brand-emerald:#F97316;
+  --brand-cyan:#F59E0B;
+}
+[data-theme="forest"]{
+  --brand-emerald:#16A34A;
+  --brand-cyan:#65A30D;
+}
+
 /* Small helpers */
 .btn {
   @apply inline-flex items-center justify-center rounded-2xl px-4 py-2 font-medium transition;
