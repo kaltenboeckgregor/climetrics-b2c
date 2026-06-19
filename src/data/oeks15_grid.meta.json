@@ -1,0 +1,25 @@
+{
+  "n": 85278,
+  "gwls": [
+    1.0,
+    1.5,
+    2.0,
+    3.0,
+    4.0
+  ],
+  "indicators": [
+    "heatdays_30",
+    "heatdays_35",
+    "tropical_nights_20",
+    "kysely_periods",
+    "d5_mean_tmax",
+    "prmax",
+    "very_heavy_precipitation_days",
+    "extreme_precipitation",
+    "pr",
+    "consecutive_dry_days",
+    "spei"
+  ],
+  "layout": "float32: lat[N], lon[N], then per indicator block[N*G] cell-major index=cell*G+gwlIndex",
+  "source": "oeks15_lookup.nc (AAR2-CCIP, 1km, ens-median of 20yr mean)"
+}

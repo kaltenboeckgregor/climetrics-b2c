@@ -83,3 +83,18 @@ body {
 .btn-quiet:hover{ @apply bg-slate-50; }
 .card{ @apply border rounded-2xl bg-white p-5 shadow-sm; }
 .glass{ @apply bg-white/70 backdrop-blur; }
+
+/* FAQ two-column responsive grid
+   Defined here so Tailwind v4's Oxide engine always emits it —
+   responsive variants on dynamically-added component classes can
+   occasionally miss the first compile pass. */
+.faq-grid {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+@media (min-width: 768px) {
+  .faq-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

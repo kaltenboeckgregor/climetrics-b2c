@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# B2C Dashboard (Climetrics)
 
-## Getting Started
+Next.js 15 App Router dashboard that visualises the Austria-calibrated resilience score using real NetCDF data from `../austria` via a BFF API route.
 
-First, run the development server:
+## Start
+
+1. Starte den Python-Bridge in `../austria` (siehe Projekt-README). Der Next-BFF ruft standardmäßig `http://127.0.0.1:5000/resilience` auf.
+2. Frontend starten:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Öffne `http://localhost:3000/dashboard`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Falls der Python-Service auf einem anderen Host/Port läuft, setze `AUSTRIA_API_URL`, z. B. `AUSTRIA_API_URL=http://localhost:5050`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Schnellstart (Root-Skript):
+```powershell
+.\start-all.ps1  # im Projekt-Root ausführen, öffnet 2 Shells für Python + Next
+```
 
-## Learn More
+## API (BFF)
 
-To learn more about Next.js, take a look at the following resources:
+`GET /api/resilience?lat=...&lon=...&scenario=ssp126|ssp245|ssp585&mode=today|end_century|year&year=YYYY`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Lädt echte Daten aus `austria/app.py` und cacht pro Server-Start.
+- Antworten enthalten Score, RiskIndex, Komponenten (Heat/Night/Precip/Wind), Top-Treiber und das Zeitfenster.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## UI Hinweise
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Tabs: Heute (2015-2034), Ende Jahrhundert (2080-2099), Jahr (5-Jahres-Fenster).
+- Szenario-Toggle: SSP126/245/585.
+- Standort: lat/lon Eingabe, standard Wien.
+- Karten-Widgets zeigen Score, Top-Treiber und Kennzahlen inkl. Einheiten.

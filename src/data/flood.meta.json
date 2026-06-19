@@ -1,0 +1,33 @@
+{
+  "nPolys": 84985,
+  "nRings": 386138,
+  "nPairs": 5982229,
+  "levels": [
+    {
+      "name": "hq300",
+      "sev": 0,
+      "category": "medium",
+      "cap": 75
+    },
+    {
+      "name": "hq100",
+      "sev": 1,
+      "category": "high",
+      "cap": 50
+    },
+    {
+      "name": "hq30",
+      "sev": 2,
+      "category": "very_high",
+      "cap": 30
+    }
+  ],
+  "byteOffsets": {
+    "polys": 0,
+    "rings": 1019820,
+    "bbox": 4108924,
+    "coords": 5468684
+  },
+  "crs": "EPSG:4326",
+  "note": "flood zones reprojected 3035->4326; polys[level,ringStart,ringCount] int32; rings[startPair,count] int32; bbox[minLon,minLat,maxLon,maxLat] f32; coords[lon,lat] f32"
+}

@@ -39,7 +39,9 @@ export default function GamificationPage() {
   const level = getLevelInfo(g.xp);
   const title = getTitleForLevel(level.level);
   const unlocked = getUnlockedThemes(level.level);
-  const [selectedTheme, setSelectedTheme] = useState<string>(typeof window !== "undefined" ? getTheme() : "default");
+  const [selectedTheme, setSelectedTheme] = useState<string>(
+    typeof window !== "undefined" ? getTheme() : "default"
+  );
   const [importErr, setImportErr] = useState<string>("");
 
   return (
@@ -49,52 +51,75 @@ export default function GamificationPage() {
         <section className="card">
           <h1 className="text-2xl font-bold mb-2">Gamification</h1>
           <p className="text-slate-600 text-sm">
-            Spielelemente motivieren dich, regelmäßig kleine Schritte für mehr Klima-Resilienz umzusetzen.
+            Small daily actions build long-term climate resilience. Complete quests to earn XP,
+            level up, and unlock themes.
           </p>
         </section>
 
         <section className="grid md:grid-cols-3 gap-6">
+          {/* Level & XP */}
           <div className="card">
-            <div className="font-semibold mb-1">Level & XP</div>
+            <div className="font-semibold mb-1">Level &amp; XP</div>
             <p className="text-sm text-slate-600 mb-3">
-              Für Aktionen sammelst du XP. Alle 200 XP steigst du ein Level auf.
+              Earn XP by completing actions. Every 200 XP advances you one level.
             </p>
             <div className="border rounded-xl bg-white p-3">
               <div className="flex items-center justify-between text-sm mb-1">
-                <div className="font-medium">Level {level.level} • {title}</div>
-                <div className="text-slate-500">{level.current}/{level.next} XP</div>
+                <div className="font-medium">
+                  Level {level.level} · {title}
+                </div>
+                <div className="text-slate-500">
+                  {level.current}/{level.next} XP
+                </div>
               </div>
               <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
-                <div className="h-full" style={{ width: `${level.pct}%`, background: "linear-gradient(90deg, var(--brand-emerald), var(--brand-cyan))" }} />
+                <div
+                  className="h-full"
+                  style={{
+                    width: `${level.pct}%`,
+                    background: "linear-gradient(90deg, var(--brand-emerald), var(--brand-cyan))",
+                  }}
+                />
               </div>
-              <div className="mt-2 text-xs text-slate-600">Wöchentlicher Fortschritt: {g.weeklyXp ?? 0}/300 XP</div>
+              <div className="mt-2 text-xs text-slate-600">
+                Weekly progress: {g.weeklyXp ?? 0}/300 XP
+              </div>
             </div>
           </div>
 
+          {/* Streak */}
           <div className="card">
             <div className="font-semibold mb-1">Streak</div>
             <p className="text-sm text-slate-600 mb-3">
-              Tägliche Aktivität erhöht deine Streak. Pausen setzen die Streak zurück.
+              Daily activity increases your streak. A missed day resets it.
             </p>
-            <div className="text-2xl font-extrabold">{g.streak} Tage</div>
+            <div className="text-2xl font-extrabold">{g.streak} days</div>
           </div>
 
+          {/* Badges */}
           <div className="card">
             <div className="font-semibold mb-1">Badges</div>
-            <p className="text-sm text-slate-600 mb-3">Meilensteine schalten Abzeichen frei.</p>
+            <p className="text-sm text-slate-600 mb-3">Reach milestones to unlock badges.</p>
             <div className="flex gap-2 flex-wrap">
-              {g.badges.length === 0 && <span className="text-slate-500 text-sm">Noch keine Badges – leg los!</span>}
+              {g.badges.length === 0 && (
+                <span className="text-slate-500 text-sm">
+                  No badges yet — start completing quests!
+                </span>
+              )}
               {g.badges.map((b, i) => (
-                <span key={i} className="px-2 py-1 border rounded-xl text-sm bg-white">{b}</span>
+                <span key={i} className="px-2 py-1 border rounded-xl text-sm bg-white">
+                  {b}
+                </span>
               ))}
             </div>
           </div>
         </section>
 
         <section className="grid md:grid-cols-2 gap-6">
+          {/* Theme */}
           <div className="card">
-            <div className="font-semibold mb-1">Thema (Skin)</div>
-            <p className="text-sm text-slate-600 mb-3">Schalte Designs durch Level frei.</p>
+            <div className="font-semibold mb-1">Theme</div>
+            <p className="text-sm text-slate-600 mb-3">Unlock new themes by levelling up.</p>
             <div className="flex flex-col gap-2 text-sm">
               {unlocked.map((t) => (
                 <label key={t} className="inline-flex items-center gap-2">
@@ -109,36 +134,51 @@ export default function GamificationPage() {
                       document.documentElement.setAttribute("data-theme", t);
                     }}
                   />
-                  <span>{t === "default" ? "Standard" : t}</span>
+                  <span>{t === "default" ? "Default" : t}</span>
                 </label>
               ))}
             </div>
           </div>
+
+          {/* Daily quests */}
           <div className="card">
             <div className="flex items-center justify-between mb-2">
-              <div className="font-semibold">Tagesquests</div>
-              <button className="btn btn-quiet" onClick={refresh}>Aktualisieren</button>
+              <div className="font-semibold">Daily quests</div>
+              <button className="btn btn-quiet" onClick={refresh}>
+                Refresh
+              </button>
             </div>
             <QuestList items={daily} onComplete={(id) => { completeQuest(id); refresh(); }} />
-            <div className="text-xs text-slate-500 mt-2">Wechselt täglich</div>
+            <div className="text-xs text-slate-500 mt-2">Resets daily</div>
           </div>
+
+          {/* Weekly quests */}
           <div className="card">
             <div className="flex items-center justify-between mb-2">
-              <div className="font-semibold">Wochenquests</div>
-              <button className="btn btn-quiet" onClick={refresh}>Aktualisieren</button>
+              <div className="font-semibold">Weekly quests</div>
+              <button className="btn btn-quiet" onClick={refresh}>
+                Refresh
+              </button>
             </div>
             <QuestList items={weekly} onComplete={(id) => { completeQuest(id); refresh(); }} />
-            <div className="text-xs text-slate-500 mt-2">Wechselt wöchentlich</div>
+            <div className="text-xs text-slate-500 mt-2">Resets weekly</div>
           </div>
         </section>
 
+        {/* Privacy & data */}
         <section className="card">
-          <div className="font-semibold mb-1">Datenschutz</div>
+          <div className="font-semibold mb-1">Privacy</div>
           <p className="text-sm text-slate-600">
-            Dein Gamification-Fortschritt wird nur lokal im Browser gespeichert (LocalStorage) und nicht serverseitig übertragen.
+            Your progress is stored locally in your browser (LocalStorage) and is never sent to a
+            server.
           </p>
           <div className="mt-3 flex gap-2 flex-wrap">
-            <button className="btn btn-quiet" onClick={() => { resetGamification(); refresh(); }}>Fortschritt zurücksetzen</button>
+            <button
+              className="btn btn-quiet"
+              onClick={() => { resetGamification(); refresh(); }}
+            >
+              Reset progress
+            </button>
             <button
               className="btn btn-quiet"
               onClick={() => {
@@ -152,10 +192,10 @@ export default function GamificationPage() {
                 setTimeout(() => URL.revokeObjectURL(url), 2000);
               }}
             >
-              Exportieren
+              Export
             </button>
             <label className="btn btn-quiet">
-              Importieren
+              Import
               <input
                 type="file"
                 accept="application/json"
@@ -169,7 +209,7 @@ export default function GamificationPage() {
                     importState(txt);
                     refresh();
                   } catch {
-                    setImportErr("Import fehlgeschlagen – ungültige Datei.");
+                    setImportErr("Import failed — invalid file.");
                   }
                 }}
               />
@@ -182,21 +222,36 @@ export default function GamificationPage() {
   );
 }
 
-function QuestList({ items, onComplete }: { items: Quest[]; onComplete: (id: string) => void }) {
+function QuestList({
+  items,
+  onComplete,
+}: {
+  items: Quest[];
+  onComplete: (id: string) => void;
+}) {
   return (
     <div className="space-y-2 text-sm">
       {items.map((q) => (
-        <div key={q.id} className="flex items-center justify-between border rounded-xl px-3 py-2 bg-white">
+        <div
+          key={q.id}
+          className="flex items-center justify-between border rounded-xl px-3 py-2 bg-white"
+        >
           <div>
             <div className="font-medium">{q.title}</div>
             <div className="text-slate-500">{q.xp} XP</div>
           </div>
-          <button className="btn btn-quiet" disabled={!!q.done} onClick={() => onComplete(q.id)}>
-            {q.done ? "Erledigt" : "Erledigen"}
+          <button
+            className="btn btn-quiet"
+            disabled={!!q.done}
+            onClick={() => onComplete(q.id)}
+          >
+            {q.done ? "Done" : "Complete"}
           </button>
         </div>
       ))}
-      {items.length === 0 && <div className="text-slate-500">Keine Quests verfügbar.</div>}
+      {items.length === 0 && (
+        <div className="text-slate-500">No quests available.</div>
+      )}
     </div>
   );
 }

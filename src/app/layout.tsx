@@ -4,13 +4,13 @@ import Footer from "@/components/Footer";
 import ThemeClient from "@/components/ThemeClient";
 
 export const metadata: Metadata = {
-  title: "Climetrics",
-  description: "Climate Daily Life – B2C Demo",
+  title: "Climenario",
+  description: "Climate risk analytics for Austria — free Resilience Score for any location.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="de">
+    <html lang="en">
       <body>
         <ThemeClient />
         {children}
